@@ -12,7 +12,7 @@ if not api_key:
 
 client = genai.Client(api_key=api_key)
 
-models_to_test = ["gemini-2.0-flash-exp", "gemini-1.5-flash-8b", "gemini-1.5-flash"]
+models_to_test = ["gemini-3.1-flash-lite", "gemini-3-flash-preview", "gemini-2.5-flash-lite"]
 
 print("Testing Gemini Models...")
 for model in models_to_test:

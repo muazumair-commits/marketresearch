@@ -13,15 +13,14 @@ def create_graph():
     workflow.add_node("planner", planner_agent)
     workflow.add_node("researcher", researcher_agent)
     workflow.add_node("writer", writer_agent)
-    workflow.add_node("editor", editor_agent)
 
-    # 3. Define Edges (Linear Flow for v1)
+    # 3. Define Edges (Optimized Linear Flow)
     workflow.set_entry_point("planner")
     
     workflow.add_edge("planner", "researcher")
     workflow.add_edge("researcher", "writer")
-    workflow.add_edge("writer", "editor")
-    workflow.add_edge("editor", END)
+    workflow.add_edge("writer", END)
+
 
     # 4. Compile
     app = workflow.compile()

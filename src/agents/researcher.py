@@ -39,52 +39,26 @@ class ResearcherModule:
         return content
 
     def research_topic(self, subtopic):
-        # 1. Gather raw data
+        # Gather raw data only - skipping LLM synthesis here to save rate limits and increase speed
         raw_data = self.search_web(subtopic)
-        
-        # 2. Synthesize with Gemini Grounding for extra verify
-        # We use the raw data + asking Gemini to use its tools
-        print(f"  🤖 analyzing data for: {subtopic}")
-        
-        prompt = f"""
-        You are a Market Researcher.
-        
-        SUB-TOPIC: {subtopic}
-        
-        RAW SEARCH CONTEXT:
-        {raw_data}
-        
-        Task: Write a detailed research note on this sub-topic. 
-        Synthesize the provided context. You can also use your internal knowledge 
-        updated with the search results.
-        """
-        
-        from src.utils import generate_with_retry
-        response = generate_with_retry(
-            model_client=self.gemini,
-            model_id="gemini-1.5-flash-8b",
-            contents=prompt,
-            config=types.GenerateContentConfig(
-                tools=[types.Tool(google_search=types.GoogleSearch())]
-            )
-        )
-        return response.text
+        return raw_data
 
 def researcher_agent(state: AgentState):
     """
-    Iterates through the plan and conducts research.
+    Iterates through the plan and conducts research (Data Gathering Only).
     """
-    print(f"🕵️ RESEARCHER: Starting research on {len(state['research_plan'])} items...")
+    print(f"🕵️ RESEARCHER: Starting data gathering on {len(state['research_plan'])} items...")
     
     researcher = ResearcherModule()
     research_data = {}
     
-    # In a real async system, we'd do this in parallel. 
-    # For now, sequential to avoid rate limits or complexity.
     for topic in state["research_plan"]:
+        # Direct retrieval without LLM call per topic
         findings = researcher.research_topic(topic)
         research_data[topic] = findings
-        time.sleep(2) # Be nice to APIs
+        # Short sleep to avoid hitting SerpAPI limits too hard
+        time.sleep(1) 
         
-    print("🕵️ RESEARCHER: Research complete.")
+    print("🕵️ RESEARCHER: Data gathering complete.")
     return {"research_data": research_data}
+

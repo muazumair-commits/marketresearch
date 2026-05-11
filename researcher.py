@@ -66,7 +66,7 @@ class GeminiResearcher:
         print(f"🤖 Gemini is analyzing and writing the report...")
         
         response = self.gemini.models.generate_content(
-            model="gemini-1.5-flash",
+            model="gemini-3.1-flash-lite",
             contents=prompt,
             config=types.GenerateContentConfig(
                 tools=[types.Tool(google_search=types.GoogleSearch())]

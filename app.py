@@ -40,8 +40,10 @@ if st.button("Start Research"):
         
         status_text = st.empty()
         report_area = st.container()
+        final_report = "" # Initialize to avoid NameError if pipeline fails
         
         with st.status("Running Agent Pipeline...", expanded=True) as status:
+
             # Stream the graph execution
             # LangGraph stream returns events
             try:
@@ -58,12 +60,9 @@ if st.button("Start Research"):
                                 st.write(output.get("research_data", {}).keys())
                                 
                         elif node == "writer":
-                            st.write("✅ **Writer**: Sections drafted.")
-                        
-                        elif node == "editor":
-                            st.write("✅ **Editor**: Final report compiled.")
-                            # This works because editor outputs final_report
+                            st.write("✅ **Writer**: Final report compiled.")
                             final_report = output.get("final_report", "")
+
 
                 status.update(label="Research Complete!", state="complete", expanded=False)
             except Exception as e:
